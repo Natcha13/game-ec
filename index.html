@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OCEAN LIFE Eco-Quiz Challenge 20</title>
+    <style>
+        :root {
+            --bg-color: #0d1117;
+            --panel-bg: #161b22;
+            --neon-blue: #00f0ff;
+            --neon-green: #39ff14;
+            --neon-pink: #ff007f;
+            --text-color: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Prompt', 'Kanit', sans-serif;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--panel-bg);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.2);
+            border: 2px solid var(--neon-blue);
+            text-align: center;
+            position: relative;
+        }
+
+        h1.neon-title {
+            color: var(--neon-blue);
+            text-shadow: 0 0 10px var(--neon-blue);
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .timer-container {
+            width: 100%;
+            height: 10px;
+            background: #21262d;
+            border-radius: 5px;
+            margin-bottom: 25px;
+            overflow: hidden;
+            border: 1px solid #30363d;
+        }
+
+        .timer-bar {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-green));
+            transition: width 0.1s linear;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+            line-height: 1.5;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .btn-option {
+            background: #21262d;
+            color: var(--text-color);
+            border: 2px solid #30363d;
+            padding: 16px 20px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+        }
+
+        .btn-option:active {
+            transform: scale(0.98);
+        }
+
+        .phase1 .btn-option:hover {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.4);
+            background: rgba(0, 240, 255, 0.05);
+        }
+
+        .phase2 .btn-option.btn-true { border-color: var(--neon-green); font-size: 1.5rem; text-align: center; }
+        .phase2 .btn-option.btn-false { border-color: var(--neon-pink); font-size: 1.5rem; text-align: center; }
+        .phase2 .btn-option.btn-true:hover { background: rgba(57, 255, 20, 0.1); box-shadow: 0 0 15px rgba(57, 255, 20, 0.4); }
+        .phase2 .btn-option.btn-false:hover { background: rgba(255, 0, 127, 0.1); box-shadow: 0 0 15px rgba(255, 0, 127, 0.4); }
+
+        .btn-action {
+            background: linear-gradient(45deg, var(--neon-blue), var(--neon-green));
+            color: #000;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 0 15px var(--neon-green);
+            margin-top: 20px;
+            transition: transform 0.2s;
+        }
+
+        .btn-action:hover {
+            transform: scale(1.05);
+        }
+
+        .screen { display: none; }
+        .screen.active { display: block; }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+        .badge-p1 { background: rgba(0, 240, 255, 0.2); color: var(--neon-blue); border: 1px solid var(--neon-blue); }
+        .badge-p2 { background: rgba(57, 255, 20, 0.2); color: var(--neon-green); border: 1px solid var(--neon-green); }
+
+        @media (max-width: 480px) {
+            h1.neon-title { font-size: 1.4rem; }
+            .question-text { font-size: 1.1rem; }
+            .btn-option { font-size: 1rem; padding: 14px 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <div id="start-screen" class="screen active">
+            <h1 class="neon-title">OCEAN LIFE<br>Eco-Quiz Challenge</h1>
+            <p style="margin-bottom: 25px; color: #8b949e; line-height: 1.6;">
+                ร่วมสนุกตอบคำถามการจัดการสิ่งแวดล้อม 20 ข้อ<br>
+                จับเวลาข้อละ 30 วินาที <br>
+                (ระบบสลับโจทย์และตัวเลือกใหม่แบบสุ่มทุกรอบที่เล่น!)
+            </p>
+            <button class="btn-action" onclick="startGame()">เริ่มลุยเลย!</button>
+        </div>
+
+        <div id="quiz-screen" class="screen">
+            <div class="status-bar">
+                <div>ข้อที่: <span id="current-question-num">1</span>/20</div>
+                <div id="phase-badge" class="badge">Phase</div>
+                <div>คะแนน: <span id="current-score" style="color: var(--neon-green);">0</span></div>
+            </div>
+            
+            <div class="timer-container">
+                <div id="timer-bar" class="timer-bar"></div>
+            </div>
+
+            <div id="question-text" class="question-text">โจทย์คำถามกำลังโหลด...</div>
+            <div id="options-container" class="options-grid"></div>
+        </div>
+
+        <div id="result-screen" class="screen">
+            <h1 class="neon-title" style="color: var(--neon-green); text-shadow: 0 0 10px var(--neon-green);">จบการแข่งขัน!</h1>
+            <div style="font-size: 1.5rem; margin: 20px 0;">
+                คุณได้คะแนนรวม: <span id="final-score" style="color: var(--neon-blue); font-size: 2.5rem; font-weight: bold;">0</span> / 20
+            </div>
+            <p id="evaluation-text" style="margin-bottom: 25px; color: #c9d1d9; font-size: 1.1rem;"></p>
+            <button class="btn-action" onclick="resetGame()">เล่นใหม่อีกรอบ</button>
+        </div>
+    </div>
+
+    <script>
+        // คัดสรรโจทย์เข้มข้นเน้นๆ ปรับเหลือ 20 ข้อถ้วน ไร้ข้อผิดพลาด
+        const masterQuestions = [
+            // PHASE 1: ปรนัย 4 ตัวเลือก (ข้อ 1-10)
+            { type: 1, q: "นโยบายสิ่งแวดล้อมของ ไทยสมุทรฯ สำนักงานใหญ่ เน้นเรื่องใดเป็นอันดับแรกเพื่อลดปริมาณคาร์บอน?", a: ["ลดการใช้กระดาษและมุ่งสู่ระบบดิจิทัล", "เพิ่มการเปิดเครื่องปรับอากาศ", "การใช้แก้วพลาสติกแบบใช้แล้วทิ้ง", "เพิ่มการพิมพ์เอกสารสี"], correct: 0 },
+            { type: 1, q: "การคัดแยกขยะในอาคารสำนักงานใหญ่ ข้อใดจัดเป็นขยะรีไซเคิลอย่างถูกต้อง?", a: ["ขวดพลาสติก PET และลังกระดาษเอกสาร", "เศษอาหารและเปลือกผลไม้", "ทิชชู่เปียกที่ใช้แล้ว", "หลอดไฟและถ่านไฟฉายหมดอายุ"], correct: 0 },
+            { type: 1, q: "พนักงานควรตั้งอุณหภูมิเครื่องปรับอากาศในห้องทำงานสำนักงานใหญ่และสาขากี่องศาเซลเซียสเพื่อประหยัดพลังงาน?", a: ["25 องศาเซลเซียส", "18 องศาเซลเซียส", "20 องศาเซลเซียส", "22 องศาเซลเซียส"], correct: 0 },
+            { type: 1, q: "โครงการใดของไทยสมุทรฯ ที่ส่งเสริมการลดขยะพลาสติกภายในองค์กรได้อย่างยั่งยืนที่สุด?", a: ["รณรงค์พกแก้วน้ำและกล่องข้าวส่วนตัว", "การแจกถุงพลาสติกทุกวันศุกร์", "การเพิ่มถังขยะทั่วไปในทุกจุด", "การงดใช้ถังขยะแยกประเภท"], correct: 0 },
+            { type: 1, q: "ก่อนออกจากห้องประชุมหรือเลิกงาน พนักงานไทยสมุทรฯ ควรปฏิบัติอย่างไรด้านสิ่งแวดล้อม?", a: ["ปิดไฟ ปิดแอร์ และเครื่องใช้ไฟฟ้าที่ไม่ได้ใช้", "เปิดแอร์ทิ้งไว้ให้ห้องเย็นสำหรับวันต่อไป", "ปิดเฉพาะหน้าจอคอมพิวเตอร์", "เสียบปลั๊กเครื่องสำรองไฟทิ้งไว้ทั้งหมด"], correct: 0 },
+            { type: 1, q: "ขยะประเภทคอมพิวเตอร์เก่า คีย์บอร์ดพัง หรือสายไฟที่ชำรุดในสำนักงาน จัดเป็นขยะประเภทใด?", a: ["ขยะอิเล็กทรอนิกส์ (E-Waste)", "ขยะรีไซเคิลทั่วไป", "ขยะอินทรีย์ย่อยสลายได้", "ขยะอันตรายปนเปื้อนสารเคมี"], correct: 0 },
+            { type: 1, q: "การลดใช้พลังงานในลิฟต์ของอาคารสำนักงานใหญ่ สามารถทำได้อย่างไรในชีวิตประจำวัน?", a: ["เดินขึ้นลงแทนการใช้ลิฟต์หากไปเพียง 1-2 ชั้น", "กดลิฟต์เล่นทุกชั้น", "เปิดประตูลิฟต์ค้างไว้นานๆ", "ใช้ลิฟต์คนเดียวทุกครั้งที่เคลื่อนย้าย"], correct: 0 },
+            { type: 1, q: "เพื่อลดการสิ้นเปลืองพลังงานไฟฟ้า หน้าจอคอมพิวเตอร์ของพนักงานควรตั้งค่าอย่างไรเมื่อไม่ได้ใช้งานเกิน 15 นาที?", a: ["ตั้งค่าโหมด Sleep หรือปิดหน้าจอ", "เปิดภาพพักหน้าจอแบบเคลื่อนไหวสีสันสดใส", "เปิดความสว่างระดับสูงสุดทิ้งไว้", "เปิดหน้าเว็บทิ้งไว้ห้ามปิด"], correct: 0 },
+            { type: 1, q: "ข้อใดเป็นวิธีการประหยัดทรัพยากรน้ำในห้องน้ำของสำนักงานสาขาได้ดีที่สุด?", a: ["แจ้งซ่อมทันทีเมื่อพบก๊อกน้ำรั่วซึม", "เปิดน้ำทิ้งไว้ระหว่างฟอกสบู่", "กดชักโครกเล่นหลายๆ ครั้งเพื่อความสะอาด", "ล้างมือด้วยน้ำอุ่นระดับสูงสุด"], correct: 0 },
+            { type: 1, q: "การจัดซื้อจัดจ้างสินค้าของไทยสมุทรฯ ที่ใส่ใจสิ่งแวดล้อม ควรเลือกสินค้าที่มีตราสัญลักษณ์ใด?", a: ["ฉลากเขียว (Green Label)", "ฉลากสินค้าแฟชั่นทั่วไป", "ไม่มีสัญลักษณ์การรับรองใดๆ", "ฉลากเตือนวัตถุไวไฟ"], correct: 0 },
+
+            // PHASE 2: True / False ถูก-ผิด (ข้อ 11-20)
+            { type: 2, q: "พนักงานสามารถทิ้งเศษอาหารรวมในถังขยะรีไซเคิลร่วมกับกระดาษได้", a: ["ถูก", "ผิด"], correct: 1 },
+            { type: 2, q: "การพิมพ์เอกสารแบบสองหน้า (Duplex) ช่วยลดการใช้กระดาษในองค์กรลงได้ถึง 50%", a: ["ถูก", "ผิด"], correct: 0 },
+            { type: 2, q: "หลอดไฟ LED ที่ใช้อยู่ในสำนักงานใหญ่ ช่วยประหยัดพลังงานไฟฟ้ามากกว่าหลอดไส้แบบเดิม", a: ["ถูก", "ผิด"], correct: 0 },
+            { type: 2, q: "แก้วกาแฟกระดาษที่เปื้อนคราบเครื่องดื่มหนาแน่น สามารถโยนเข้าถังรีไซเคิลได้ทันทีโดยไม่ต้องเช็ดล้าง", a: ["ถูก", "ผิด"], correct: 1 },
+            { type: 2, q: "ไทยสมุทรฯ มีเป้าหมายส่งเสริมการเป็นองค์กรสีเขียวที่เติบโตอย่างยั่งยืนไปพร้อมกับสังคม", a: ["ถูก", "ผิด"], correct: 0 },
+            { type: 2, q: "การเปิดหน้าต่างทิ้งไว้ในขณะที่เปิดเครื่องปรับอากาศ ช่วยทำให้ห้องเย็นเร็วและประหยัดไฟขึ้น", a: ["ถูก", "ผิด"], correct: 1 },
+            { type: 2, q: "ขวดน้ำพลาสติกใสควรบิดแกะฉลากและเทน้ำออกให้หมดก่อนทิ้งลงถังรีไซเคิล", a: ["ถูก", "ผิด"], correct: 0 },
+            { type: 2, q: "ถุงพลาสติกหูหิ้วทั่วไปสามารถย่อยสลายได้เองตามธรรมชาติภายในเวลาเพียง 2-3 วัน", a: ["ถูก", "ผิด"], correct: 1 },
+            { type: 2, q: "การส่งต่อไฟล์งานผ่านระบบ Cloud หรือลิงก์แทนการพิมพ์กระดาษ ช่วยลดการสร้างขยะสำนักงานได้", a: ["ถูก", "ผิด"], correct: 0 },
+            { type: 2, q: "แบตเตอรี่สำนักงานที่เสื่อมสภาพแล้ว ถือเป็นขยะทั่วไป ทิ้งลงถังไหนก็ได้ในอาคาร", a: ["ถูก", "ผิด"], correct: 1 }
+        ];
+
+        let gameQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let timerInterval = null;
+        const maxTime = 30; // ปรับเวลาเป็น 30 วินาทีเท่ากันทุกข้อตามสั่ง!
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function startGame() {
+            document.getElementById('start-screen').classList.remove('active');
+            document.getElementById('quiz-screen').classList.add('active');
+            
+            let p1 = masterQuestions.filter(q => q.type === 1);
+            let p2 = masterQuestions.filter(q => q.type === 2);
+
+            shuffle(p1);
+            shuffle(p2);
+
+            // รวมเป็นข้อสอบ 20 ข้อที่สลับสุ่มสมบูรณ์แบบ
+            gameQuestions = [...p1, ...p2];
+            
+            currentQuestionIndex = 0;
+            score = 0;
+            document.getElementById('current-score').innerText = score;
+            
+            showQuestion();
+        }
+
+        function showQuestion() {
+            clearInterval(timerInterval);
+            if (currentQuestionIndex >= gameQuestions.length) {
+                endGame();
+                return;
+            }
+
+            const currentQuestion = gameQuestions[currentQuestionIndex];
+            const container = document.getElementById('options-container');
+            const phaseBadge = document.getElementById('phase-badge');
+            const quizContainer = document.getElementById('quiz-screen');
+            
+            quizContainer.className = 'screen active';
+            container.innerHTML = '';
+
+            document.getElementById('current-question-num').innerText = currentQuestionIndex + 1;
+            document.getElementById('question-text').innerText = currentQuestion.q;
+
+            if (currentQuestion.type === 1) {
+                phaseBadge.innerText = "Phase 1: ปรนัย 4 ตัวเลือก";
+                phaseBadge.className = "badge badge-p1";
+                quizContainer.classList.add('phase1');
+
+                let choices = currentQuestion.a.map((text, idx) => ({ text, originalIdx: idx }));
+                shuffle(choices);
+
+                choices.forEach(choice => {
+                    const btn = document.createElement('button');
+                    btn.className = 'btn-option';
+                    btn.innerText = choice.text;
+                    btn.onclick = () => checkAnswer(choice.originalIdx, currentQuestion.correct);
+                    container.appendChild(btn);
+                });
+
+            } else if (currentQuestion.type === 2) {
+                phaseBadge.innerText = "Phase 2: ถูก หรือ ผิด";
+                phaseBadge.className = "badge badge-p2";
+                quizContainer.classList.add('phase2');
+
+                currentQuestion.a.forEach((text, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = `btn-option ${idx === 0 ? 'btn-true' : 'btn-false'}`;
+                    btn.innerText = text;
+                    btn.onclick = () => checkAnswer(idx, currentQuestion.correct);
+                    container.appendChild(btn);
+                });
+            }
+
+            startTimer();
+        }
+
+        function startTimer() {
+            const timerBar = document.getElementById('timer-bar');
+            timerBar.style.width = '100%';
+
+            const startTimestamp = Date.now();
+            const endTimestamp = startTimestamp + (maxTime * 1000);
+
+            timerInterval = setInterval(() => {
+                const now = Date.now();
+                const remaining = endTimestamp - now;
+                
+                if (remaining <= 0) {
+                    clearInterval(timerInterval);
+                    timerBar.style.width = '0%';
+                    nextQuestion();
+                } else {
+                    const percent = (remaining / (maxTime * 1000)) * 100;
+                    timerBar.style.width = `${percent}%`;
+                }
+            }, 50);
+        }
+
+        function checkAnswer(selectedIdx, correctIdx) {
+            clearInterval(timerInterval);
+            if (selectedIdx === correctIdx) {
+                score++;
+                document.getElementById('current-score').innerText = score;
+            }
+            nextQuestion();
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            showQuestion();
+        }
+
+        function endGame() {
+            document.getElementById('quiz-screen').classList.remove('active');
+            document.getElementById('result-screen').classList.add('active');
+            document.getElementById('final-score').innerText = score;
+
+            let evalText = "";
+            if (score >= 17) {
+                evalText = "🏆 สุดยอดผู้เชี่ยวชาญระดับตำนานแห่ง OCEAN LIFE Eco-Office!";
+            } else if (score >= 10) {
+                evalText = "🌱 ยอดเยี่ยม! คุณมีความเข้าใจและพร้อมขับเคลื่อนไทยสมุทรฯ สู่ความยั่งยืน";
+            } else {
+                evalText = "🌊 ร่วมใจกันศึกษาแนวทางประหยัดพลังงานอีกนิด เพื่อโลกและ OCEAN LIFE ของเรานะครับ!";
+            }
+            document.getElementById('evaluation-text').innerText = evalText;
+        }
+
+        function resetGame() {
+            document.getElementById('result-screen').classList.remove('active');
+            startGame();
+        }
+    </script>
+</body>
+</html>
